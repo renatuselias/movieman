@@ -62,6 +62,7 @@ export function mapToMediaDetails(media: TMDBMedia): MediaDetails {
       revenue: isMovieMedia ? media.revenue : 0,
       status: media.status,
       type: isMovieMedia ? null : media.type,
+      videos: media.videos?.results ?? [],
       backdrops: media.images.backdrops.map((i) => i.file_path),
       posters: media.images.posters.map((i) => i.file_path),
       belongsToCollection: media.belongs_to_collection,

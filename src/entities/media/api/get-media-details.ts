@@ -4,7 +4,7 @@ import { tmdbFetch } from "@/shared/api/tmdb-api";
 import { CacheConfig } from "@/shared/config/cache";
 import { TMDB_LANGUAGES } from "@/shared/config/tmdb-languages";
 import { mapToMediaDetails } from "../lib/mappers/media.mapper";
-import { MediaType, TMDBMedia } from "@/shared/types/media-types";
+import { MediaType, TMDBMedia, TMDBVideo } from "@/shared/types/media-types";
 import { TMDBMediaCredits } from "@/shared/types/credits-types";
 import { translateText } from "@/shared/api/translate-api";
 
@@ -40,6 +40,15 @@ export async function getMediaDetails(
          ("status_code" in details && details.status_code === 34)
       ) {
          return null;
+      }
+
+      if (!details.videos?.results?.length) {
+         const fallbackVideos = await tmdbFetch<{ results: TMDBVideo[] }>(
+            `/${mediaType}/${mediaId}/videos`,
+            { language },
+            CacheConfig.DETAILS,
+         );
+         details.videos = fallbackVideos ?? { results: [] };
       }
 
       let finalOverview = details.overview;

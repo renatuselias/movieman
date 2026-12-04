@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { MediaHeader, useGetMediaFullInfo } from "@/entities/media";
 import { useIsPortrait } from "@/shared/lib/hooks/useIsPortrait";
 import { useTmdbImagePath } from "@/shared/lib/hooks/useTmdbImagePath";
 import { MediaType } from "@/shared/types/media-types";
 import { BackgroundImage } from "@/shared/ui/BackgroundImage";
 import { Button } from "@base-ui/react";
-import { FilmIcon } from "lucide-react";
+import { FilmIcon, Volume2, VolumeX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { DetailsSection } from "./DetailsSection";
 import { MediaGrid } from "@/widgets/media-grid";
@@ -28,6 +28,12 @@ export function MediaPage({
 }) {
    const t = useTranslations();
    const locale = useLocale();
+   const trailerPlayerRef = useRef<HTMLIFrameElement>(null);
+   const [loadedTrailerKey, setLoadedTrailerKey] = useState<string | null>(null);
+   const [muteSetting, setMuteSetting] = useState<{
+      key: string;
+      muted: boolean;
+   } | null>(null);
 
    const isPortrait = useIsPortrait();
    const imageBaseUrl = useTmdbImagePath(isPortrait ? "poster" : "backdrop");
@@ -42,6 +48,40 @@ export function MediaPage({
       ? extraMedia?.posterPath
       : extraMedia?.backdropPath;
    const backdrop = rawPath ? `${imageBaseUrl}${rawPath}` : null;
+   const trailer =
+      extraMedia?.videos.find(
+         (video) =>
+            video.site === "YouTube" &&
+            video.type === "Trailer" &&
+            video.official,
+      ) ??
+      extraMedia?.videos.find(
+         (video) => video.site === "YouTube" && video.type === "Trailer",
+      );
+   const trailerKey = trailer ? `${mediaId}:${trailer.key}` : null;
+   const isTrailerReady =
+      trailerKey !== null && loadedTrailerKey === trailerKey;
+   const isTrailerMuted =
+      trailerKey === null ||
+      muteSetting?.key !== trailerKey ||
+      muteSetting.muted;
+   const handleTrailerReady = useCallback(() => {
+      if (trailerKey) setLoadedTrailerKey(trailerKey);
+   }, [trailerKey]);
+   const toggleTrailerMute = useCallback(() => {
+      const nextMuted = !isTrailerMuted;
+      trailerPlayerRef.current?.contentWindow?.postMessage(
+         JSON.stringify({
+            event: "command",
+            func: nextMuted ? "mute" : "unMute",
+            args: [],
+         }),
+         "https://www.youtube-nocookie.com",
+      );
+      if (trailerKey) {
+         setMuteSetting({ key: trailerKey, muted: nextMuted });
+      }
+   }, [isTrailerMuted, trailerKey]);
 
    const hasCast =
       isLoading || Boolean(extraMedia?.cast && extraMedia.cast.length > 0);
@@ -80,6 +120,10 @@ export function MediaPage({
             <BackgroundImage
                src={backdrop}
                alt={extraMedia?.title ?? "Media Backdrop"}
+               trailerId={trailer?.key}
+               playerRef={trailerPlayerRef}
+               onTrailerReady={handleTrailerReady}
+               isPortrait={isPortrait}
                imageKey={mediaId}
                loadingText={t("loaders.loadingPoster")}
                isLoading={isLoading}
@@ -93,10 +137,41 @@ export function MediaPage({
                   isMediaPage={true}
                >
                   {extraMedia?.videos && extraMedia.videos.length > 0 && (
-                     <Button className="w-fit text-sm flex items-center gap-2 cursor-pointer mt-5 hover:text-zinc-300 transition-colors duration-500">
-                        <FilmIcon className="h-6 w-6" />
-                        {t("media.watchTrailer")}
-                     </Button>
+                     <div className="mt-5 flex items-center gap-3">
+                        <Button className="w-fit text-sm flex items-center gap-2 cursor-pointer hover:text-zinc-300 transition-colors duration-500">
+                           <FilmIcon className="h-6 w-6" />
+                           {t("media.watchTrailer")}
+                        </Button>
+                        {trailer && !isTrailerReady && (
+                           <div
+                              role="status"
+                              aria-live="polite"
+                              aria-label={t("media.loadingTrailer")}
+                              className="inline-flex h-8 w-8 items-center justify-center text-zinc-400"
+                           >
+                              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                           </div>
+                        )}
+                        {trailer && isTrailerReady && (
+                           <button
+                              type="button"
+                              onClick={toggleTrailerMute}
+                              aria-label={t(
+                                 isTrailerMuted
+                                    ? "media.unmuteTrailer"
+                                    : "media.muteTrailer",
+                              )}
+                              aria-pressed={!isTrailerMuted}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition-colors hover:bg-black/75"
+                           >
+                              {isTrailerMuted ? (
+                                 <VolumeX size={16} />
+                              ) : (
+                                 <Volume2 size={16} />
+                              )}
+                           </button>
+                        )}
+                     </div>
                   )}
                </MediaHeader>
             </div>

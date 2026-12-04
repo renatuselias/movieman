@@ -63,6 +63,7 @@ export interface MediaDetails extends BaseMedia {
    status: MediaStatus;
    createdBy: BaseCreditMember[] | null;
    type: TvType | null;
+   videos: TMDBVideo[];
    backdrops: string[];
    posters: string[];
    belongsToCollection: TMDBCollection;

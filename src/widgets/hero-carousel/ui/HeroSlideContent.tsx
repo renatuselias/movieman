@@ -1,8 +1,9 @@
 // widgets/hero-carousel/ui/HeroSlideContent.tsx
 "use client";
 
+import { useCallback, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { InfoIcon } from "lucide-react";
+import { InfoIcon, Volume2, VolumeX } from "lucide-react";
 
 import { BackgroundImage } from "@/shared/ui/BackgroundImage";
 import { useTmdbImagePath } from "@/shared/lib/hooks/useTmdbImagePath";
@@ -40,6 +41,9 @@ export function HeroSlideContent({
    const imageBaseUrl = useTmdbImagePath(isPortrait ? "poster" : "backdrop");
 
    const { id: mediaId, title, backdropPath, posterPath, mediaType } = media;
+   const trailerPlayerRef = useRef<HTMLIFrameElement>(null);
+   const [isTrailerReady, setIsTrailerReady] = useState(false);
+   const [isTrailerMuted, setIsTrailerMuted] = useState(true);
 
    // Pure Hook call without optional chaining
    const { data: extraMedia, isLoading } = useGetMediaDetails(
@@ -50,6 +54,31 @@ export function HeroSlideContent({
 
    const rawPath = isPortrait ? posterPath : backdropPath;
    const backdrop = rawPath ? `${imageBaseUrl}${rawPath}` : null;
+   const trailer =
+      extraMedia?.videos.find(
+         (video) =>
+            video.site === "YouTube" &&
+            video.type === "Trailer" &&
+            video.official,
+      ) ??
+      extraMedia?.videos.find(
+         (video) => video.site === "YouTube" && video.type === "Trailer",
+      );
+   const handleTrailerReady = useCallback(() => {
+      setIsTrailerReady(true);
+   }, []);
+   const toggleTrailerMute = useCallback(() => {
+      const nextMuted = !isTrailerMuted;
+      trailerPlayerRef.current?.contentWindow?.postMessage(
+         JSON.stringify({
+            event: "command",
+            func: nextMuted ? "mute" : "unMute",
+            args: [],
+         }),
+         "https://www.youtube-nocookie.com",
+      );
+      setIsTrailerMuted(nextMuted);
+   }, [isTrailerMuted]);
 
    const path = extraMedia?.homePage
       ? getFaviconUrl(extraMedia.homePage)
@@ -61,6 +90,10 @@ export function HeroSlideContent({
          <BackgroundImage
             src={backdrop}
             alt={title}
+            trailerId={trailer?.key}
+            playerRef={trailerPlayerRef}
+            onTrailerReady={handleTrailerReady}
+            isPortrait={isPortrait}
             imageKey={mediaId}
             loadingText={t("loaders.loadingPoster")}
          />
@@ -107,6 +140,35 @@ export function HeroSlideContent({
                            size={17}
                         />
                      </Button>
+                     {trailer && !isTrailerReady && (
+                        <div
+                           role="status"
+                           aria-live="polite"
+                           aria-label={t("media.loadingTrailer")}
+                           className="inline-flex h-8 w-8 items-center justify-center text-zinc-400"
+                        >
+                           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                        </div>
+                     )}
+                     {trailer && isTrailerReady && (
+                        <button
+                           type="button"
+                           onClick={toggleTrailerMute}
+                           aria-label={t(
+                              isTrailerMuted
+                                 ? "media.unmuteTrailer"
+                                 : "media.muteTrailer",
+                           )}
+                           aria-pressed={!isTrailerMuted}
+                           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition-colors hover:bg-black/75"
+                        >
+                           {isTrailerMuted ? (
+                              <VolumeX size={16} />
+                           ) : (
+                              <Volume2 size={16} />
+                           )}
+                        </button>
+                     )}
                   </div>
                </MediaHeader>
             </div>
