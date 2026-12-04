@@ -64,9 +64,6 @@ export function DetailsSection({ extraMedia, mediaType }: DetailsSectionProps) {
       ["Director of Photography"].includes(member.job),
    );
 
-   console.log(extraMedia?.crew);
-   console.log(directors);
-
    return (
       <div
          id="details"

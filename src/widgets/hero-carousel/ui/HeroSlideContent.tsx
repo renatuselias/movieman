@@ -18,6 +18,7 @@ import { MediaModal } from "@/widgets/media-modal";
 import { Button } from "@/shared/ui/button";
 import Image from "next/image";
 import { Link } from "@/app/i18n/navigation";
+import { useImageLuminance } from "@/shared/lib/hooks/useImageLuminance";
 
 interface HeroSlideContentProps {
    media: BaseMedia;
@@ -50,6 +51,11 @@ export function HeroSlideContent({
    const rawPath = isPortrait ? posterPath : backdropPath;
    const backdrop = rawPath ? `${imageBaseUrl}${rawPath}` : null;
 
+   const path = extraMedia?.homePage
+      ? getFaviconUrl(extraMedia.homePage)
+      : null;
+   const isDarkLogo = useImageLuminance(path);
+
    return (
       <>
          <BackgroundImage
@@ -81,11 +87,11 @@ export function HeroSlideContent({
                            className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity"
                         >
                            <Image
-                              src={getFaviconUrl(extraMedia.homePage) ?? ""}
+                              src={path ?? ""}
                               alt="Official site"
                               width={20}
                               height={20}
-                              className="w-7 h-7 object-cover"
+                              className={`w-7 h-7 object-cover ${isDarkLogo ? "brightness-200 invert" : ""}`}
                            />
                         </Link>
                      )}

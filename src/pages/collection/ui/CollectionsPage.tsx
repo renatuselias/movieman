@@ -35,7 +35,6 @@ export function CollectionPage({ collectionId }: { collectionId: number }) {
       : collectionDetails?.backdrop_path;
 
    const backdrop = rawPath ? `${imageBaseUrl}${rawPath}` : null;
-   console.log(collectionDetails);
 
    const uniqueGenreIds = new Set(
       collectionDetails?.parts?.flatMap((item) => item.genre_ids || []),

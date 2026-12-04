@@ -29,10 +29,8 @@ export function MediaLogo({
       "loading",
    );
 
-   const logoDarkUrl = logoPath
-      ? `https://image.tmdb.org/t/p/w92${logoPath}`
-      : null;
-   const isDarkLogo = useImageLuminance(logoDarkUrl);
+   const path = logoPath ? `https://image.tmdb.org/t/p/w92${logoPath}` : null;
+   const isDarkLogo = useImageLuminance(path);
 
    const logoUrl = useTmdbImagePath("logo");
    const tmdbSize: TmdbSize = logoUrl.includes("w185") ? "w185" : "w500";
