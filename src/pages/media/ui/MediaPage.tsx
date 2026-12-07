@@ -29,7 +29,9 @@ export function MediaPage({
    const t = useTranslations();
    const locale = useLocale();
    const trailerPlayerRef = useRef<HTMLIFrameElement>(null);
-   const [loadedTrailerKey, setLoadedTrailerKey] = useState<string | null>(null);
+   const [loadedTrailerKey, setLoadedTrailerKey] = useState<string | null>(
+      null,
+   );
    const [muteSetting, setMuteSetting] = useState<{
       key: string;
       muted: boolean;
@@ -127,6 +129,7 @@ export function MediaPage({
                imageKey={mediaId}
                loadingText={t("loaders.loadingPoster")}
                isLoading={isLoading}
+               isMediaPage={true}
             />
             <div className="w-full custom-container pt-20 flex justify-between items-end pb-5 sm:pb-20">
                <MediaHeader

@@ -25,6 +25,7 @@ interface HeroSlideContentProps {
    media: BaseMedia;
    isModalOpen: boolean;
    onModalOpenChange: (isOpen: boolean) => void;
+   onMuteInteraction?: () => void;
    children?: React.ReactNode; // For CarouselNavigation slot
 }
 
@@ -32,6 +33,7 @@ export function HeroSlideContent({
    media,
    isModalOpen,
    onModalOpenChange,
+   onMuteInteraction,
    children,
 }: HeroSlideContentProps) {
    const t = useTranslations();
@@ -78,7 +80,8 @@ export function HeroSlideContent({
          "https://www.youtube-nocookie.com",
       );
       setIsTrailerMuted(nextMuted);
-   }, [isTrailerMuted]);
+      onMuteInteraction?.();
+   }, [isTrailerMuted, onMuteInteraction]);
 
    const path = extraMedia?.homePage
       ? getFaviconUrl(extraMedia.homePage)

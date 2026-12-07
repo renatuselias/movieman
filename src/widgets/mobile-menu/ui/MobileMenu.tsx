@@ -15,7 +15,7 @@ export function MobileMenu() {
       <div
          className={`fixed sm:hidden bottom-0 left-0 right-0 z-50 transition-transform duration-500 ease-in-out`}
       >
-         <nav className="border-t border-border bg-black px-2">
+         <nav className="border-t border-border bg-black px-2 shadow-[10px_-10px_22px_rgba(0,0,0,1)]">
             <ul className="flex items-center justify-around">
                {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;

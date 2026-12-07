@@ -18,7 +18,7 @@ export function HeaderNav() {
                   <Link
                      href={item.href}
                      className={`transition-colors hover:text-foreground
-                  ${isActive ? "text-white border-white!" : "text-muted-foreground"}`}
+                  ${isActive ? "text-zinc-200 border-white! font-medium" : "text-muted-foreground"}`}
                   >
                      {t(item.translationKey)}
                   </Link>

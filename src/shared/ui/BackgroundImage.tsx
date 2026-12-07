@@ -23,6 +23,7 @@ interface BackgroundImageProps {
    loadingText?: string;
    aspectRatio?: string;
    isLoading?: boolean;
+   isMediaPage?: boolean;
 }
 
 export function BackgroundImage({
@@ -36,6 +37,7 @@ export function BackgroundImage({
    loadingText = "Loading...",
    aspectRatio,
    isLoading = false,
+   isMediaPage = false,
 }: BackgroundImageProps) {
    const t = useTranslations();
 
@@ -108,7 +110,7 @@ export function BackgroundImage({
 
       const timeout = window.setTimeout(() => {
          setStartedTrailerKey(trailerKey);
-      }, 5000);
+      }, 2000);
 
       return () => window.clearTimeout(timeout);
    }, [isLoaded, trailerKey]);
@@ -155,7 +157,7 @@ export function BackgroundImage({
          className={containerClasses}
          style={aspectRatio ? { aspectRatio } : undefined}
       >
-         <div className="relative h-full w-full isolate transform-gpu [container-type:size]">
+         <div className="relative h-full w-full isolate transform-gpu container-size">
             {/* Top-Right Entrance Animation */}
             <AnimatePresence mode="sync">
                <motion.div
@@ -206,7 +208,7 @@ export function BackgroundImage({
                            draggable={false}
                            onLoad={handleImageLoad}
                         />
-                        {isPortrait && isTrailerStarted && (
+                        {isTrailerStarted && (
                            <div
                               aria-hidden="true"
                               className="absolute inset-0 bg-black"
@@ -225,7 +227,7 @@ export function BackgroundImage({
                                     ? {
                                          width: "100cqw",
                                          height: "56.25cqw",
-                                         top: "28%",
+                                         top: `${isMediaPage ? "38%" : "28%"}`,
                                          left: "50%",
                                          transform: "translate(-50%, -50%)",
                                       }

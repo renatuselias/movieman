@@ -1,7 +1,7 @@
 // widgets/hero-carousel/ui/HeroCarousel.tsx
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import { BaseMedia } from "@/entities/media";
 import { CarouselNavigation } from "./CarouselNavigation";
 import { HeroSlideContent } from "./HeroSlideContent";
@@ -11,13 +11,38 @@ interface HeroCarouselProps {
 }
 
 const SLIDER_TIME = 20000;
+const MUTE_INTERACTION_PAUSE_TIME = 15000;
 
 export function HeroCarousel({ media }: HeroCarouselProps) {
    const [currentSlide, setCurrentSlide] = useState(0);
    const [isModalOpen, setIsModalOpen] = useState(false);
+   const [isMuteInteractionPaused, setIsMuteInteractionPaused] =
+      useState(false);
    const remainingTime = useRef(SLIDER_TIME);
    const startedAt = useRef<number | null>(null);
    const previousSlide = useRef(currentSlide);
+   const mutePauseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+   const pauseForMuteInteraction = useCallback(() => {
+      setIsMuteInteractionPaused(true);
+
+      if (mutePauseTimer.current) {
+         clearTimeout(mutePauseTimer.current);
+      }
+
+      mutePauseTimer.current = setTimeout(() => {
+         mutePauseTimer.current = null;
+         setIsMuteInteractionPaused(false);
+      }, MUTE_INTERACTION_PAUSE_TIME);
+   }, []);
+
+   useEffect(() => {
+      return () => {
+         if (mutePauseTimer.current) {
+            clearTimeout(mutePauseTimer.current);
+         }
+      };
+   }, []);
 
    useEffect(() => {
       if (previousSlide.current !== currentSlide) {
@@ -25,7 +50,7 @@ export function HeroCarousel({ media }: HeroCarouselProps) {
          remainingTime.current = SLIDER_TIME;
       }
 
-      if (media.length <= 1 || isModalOpen) return;
+      if (media.length <= 1 || isModalOpen || isMuteInteractionPaused) return;
 
       startedAt.current = performance.now();
       const timer = setTimeout(() => {
@@ -44,7 +69,7 @@ export function HeroCarousel({ media }: HeroCarouselProps) {
             startedAt.current = null;
          }
       };
-   }, [media.length, currentSlide, isModalOpen]);
+   }, [media.length, currentSlide, isModalOpen, isMuteInteractionPaused]);
 
    if (!media || media.length === 0) return null;
 
@@ -57,13 +82,14 @@ export function HeroCarousel({ media }: HeroCarouselProps) {
             media={currentMedia}
             isModalOpen={isModalOpen}
             onModalOpenChange={setIsModalOpen}
+            onMuteInteraction={pauseForMuteInteraction}
          >
             <CarouselNavigation
                media={media}
                sliderTime={SLIDER_TIME}
                currentSlide={currentSlide}
                setCurrentSlide={setCurrentSlide}
-               isPaused={isModalOpen}
+               isPaused={isModalOpen || isMuteInteractionPaused}
             />
          </HeroSlideContent>
       </div>
