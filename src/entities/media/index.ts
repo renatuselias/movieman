@@ -17,4 +17,6 @@ export { MediaCarousel } from "./ui/MediaCarousel";
 export { mapToBaseMedia } from "./lib/mappers/media.mapper";
 
 export { getTrendingMedia } from "./api/get-trending-media";
+export { getGenreShowcases } from "./api/get-genre-showcases";
+export type { GenreShowcase } from "./api/get-genre-showcases";
 export type * from "./model/types";

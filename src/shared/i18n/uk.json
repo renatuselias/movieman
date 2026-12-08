@@ -40,6 +40,19 @@
       "search": "Пошук"
    },
 
+   "catalog": {
+      "popular": "Популярне",
+      "topRated": "Найкращі за рейтингом",
+      "upcoming": "Незабаром",
+      "genres": "Жанри",
+      "browseByGenre": "Обрати жанр",
+      "allGenres": "Усі жанри",
+      "discoverMovies": "Відкривайте фільми",
+      "discoverTvShows": "Відкривайте серіали",
+      "loadMore": "Завантажити ще",
+      "loadingMore": "Завантажуємо..."
+   },
+
    "loaders": {
       "loadingPoster": "Завантаження постера..."
    },

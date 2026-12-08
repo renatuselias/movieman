@@ -88,7 +88,7 @@ export function MediaCard({
             <button
                type="button"
                onClick={onClick}
-               className="max-w-full truncate text-zinc-300 font-medium hover:text-zinc-100 cursor-pointer"
+               className="max-w-full truncate text-zinc-300 font-semibold hover:text-zinc-100 cursor-pointer"
             >
                {title}
             </button>

@@ -40,6 +40,19 @@
       "search": "Поиск"
    },
 
+   "catalog": {
+      "popular": "Популярное",
+      "topRated": "Лучшие по рейтингу",
+      "upcoming": "Скоро выйдут",
+      "genres": "Жанры",
+      "browseByGenre": "Выбрать жанр",
+      "allGenres": "Все жанры",
+      "discoverMovies": "Открывайте фильмы",
+      "discoverTvShows": "Открывайте сериалы",
+      "loadMore": "Загрузить ещё",
+      "loadingMore": "Загружаем..."
+   },
+
    "loaders": {
       "loadingPoster": "Загрузка постера..."
    },

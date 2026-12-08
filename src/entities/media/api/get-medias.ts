@@ -13,9 +13,22 @@ import { BaseMedia } from "../model/types";
 import { mapToBaseMedia } from "../lib/mappers/media.mapper";
 import { getCombinedMedia } from "./get-combined-media";
 
+export interface MediaPageResult {
+   medias: BaseMedia[];
+   page: number;
+   totalPages: number;
+}
+
 export async function getMedias(
    params: FetchMediaParams,
 ): Promise<BaseMedia[]> {
+   const { medias } = await getMediasPage(params);
+   return medias;
+}
+
+export async function getMediasPage(
+   params: FetchMediaParams,
+): Promise<MediaPageResult> {
    const {
       endpoint,
       mediaType = "movie",
@@ -34,7 +47,11 @@ export async function getMedias(
    } = params;
 
    if (mediaType === "all") {
-      return getCombinedMedia(params);
+      return {
+         medias: await getCombinedMedia(params),
+         page: 1,
+         totalPages: 1,
+      };
    }
 
    try {
@@ -79,8 +96,16 @@ export async function getMedias(
          CacheConfig.LISTS,
       );
 
-      if (!data?.results || data.results.length === 0) {
-         return [];
+      if (!data?.results) {
+         return { medias: [], page, totalPages: page };
+      }
+
+      if (data.results.length === 0) {
+         return {
+            medias: [],
+            page: data.page,
+            totalPages: data.total_pages,
+         };
       }
 
       let rawList: TMDBMedia[] = data.results;
@@ -101,15 +126,28 @@ export async function getMedias(
          media_type: mediaType,
       })) as TMDBMedia[];
 
-      if (sortBy !== "popularity.desc") {
-         return rawList.map(mapToBaseMedia);
+      if (
+         (endpoint &&
+            (endpoint.endsWith("/top_rated") ||
+               endpoint.endsWith("/upcoming"))) ||
+         sortBy !== "popularity.desc"
+      ) {
+         return {
+            medias: rawList.map(mapToBaseMedia),
+            page: data.page,
+            totalPages: data.total_pages,
+         };
       }
 
-      return rawList
-         .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
-         .map(mapToBaseMedia);
+      return {
+         medias: rawList
+            .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
+            .map(mapToBaseMedia),
+         page: data.page,
+         totalPages: data.total_pages,
+      };
    } catch (error) {
       console.error(`Failed to fetch ${mediaType}:`, error);
-      return [];
+      return { medias: [], page, totalPages: page };
    }
 }

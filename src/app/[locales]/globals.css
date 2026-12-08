@@ -146,6 +146,23 @@ body {
    min-width: 280px;
 }
 
+.media-grid-card {
+   content-visibility: auto;
+   contain-intrinsic-size: auto calc(75vw + 17px);
+}
+
+@media (min-width: 768px) {
+   .media-grid-card {
+      contain-intrinsic-size: auto calc(37.5vw + 16px);
+   }
+}
+
+@media (min-width: 1280px) {
+   .media-grid-card {
+      contain-intrinsic-size: auto calc(25vw + 20px);
+   }
+}
+
 li {
    color: var(--color-zinc-400);
    transition: color 700ms ease;

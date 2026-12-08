@@ -40,6 +40,19 @@
       "search": "Search"
    },
 
+   "catalog": {
+      "popular": "Popular",
+      "topRated": "Top rated",
+      "upcoming": "Upcoming",
+      "genres": "Genres",
+      "browseByGenre": "Browse by genre",
+      "allGenres": "All genres",
+      "discoverMovies": "Discover movies",
+      "discoverTvShows": "Discover TV shows",
+      "loadMore": "Load more",
+      "loadingMore": "Loading more..."
+   },
+
    "loaders": {
       "loadingPoster": "Loading poster..."
    },

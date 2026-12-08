@@ -58,13 +58,14 @@ export default function SmoothScroll() {
       entryPathRef.current = window.location.pathname;
 
       const saveScrollPosition = () => {
-         const entryId = entryIdRef.current;
-         if (entryId && window.location.pathname === entryPathRef.current) {
-            sessionStorage.setItem(
-               `${SCROLL_STORAGE_KEY}${entryId}`,
-               String(window.scrollY),
-            );
-         }
+         if (window.location.pathname !== entryPathRef.current) return;
+
+         const entryId = ensureEntryId();
+         entryIdRef.current = entryId;
+         sessionStorage.setItem(
+            `${SCROLL_STORAGE_KEY}${entryId}`,
+            String(window.scrollY),
+         );
       };
       let saveFrame: number | null = null;
       const handleScroll = () => {
