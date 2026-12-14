@@ -53,9 +53,7 @@ export async function MediasPage({
       : (categories.find((item) => item === categoryParam) ?? "popular");
    const genreMap = mediaType === "movie" ? MOVIE_GENRES : TV_GENRES;
    const parsedGenreId =
-      genresParam && /^\d+$/.test(genresParam)
-         ? Number(genresParam)
-         : null;
+      genresParam && /^\d+$/.test(genresParam) ? Number(genresParam) : null;
    const genreId =
       category === "genres" &&
       parsedGenreId !== null &&
@@ -74,12 +72,21 @@ export async function MediasPage({
          : categoryEndpoints[
               category === "top-rated" ? "top-rated" : "popular"
            ][mediaType];
+   const params =
+      genreId !== null
+         ? { genreId }
+         : category === "upcoming"
+           ? {
+                releaseDateGte: new Date().toISOString().slice(0, 10),
+                sortBy: "popularity.desc" as const,
+             }
+           : { endpoint };
 
    return (
       <>
          <HeroCarousel media={medias} />
 
-         <div className="custom-container mt-60 w-full space-y-10 sm:space-y-16">
+         <div className="custom-container mt-30 w-full space-y-10 sm:space-y-16">
             <MediaCategoryTabs
                mediaType={mediaType}
                category={category}
@@ -128,11 +135,7 @@ export async function MediasPage({
                      mediaType={mediaType}
                      mediaCount={20}
                      infiniteScroll
-                     params={
-                        genreId !== null
-                           ? { genreId }
-                           : { endpoint }
-                     }
+                     params={params}
                   />
                </>
             )}

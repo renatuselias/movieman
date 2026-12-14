@@ -199,6 +199,7 @@ export interface FetchMediaParams {
       | "popularity.desc"
       | "vote_average.desc"
       | "primary_release_date.desc"
+      | "primary_release_date.asc"
       | "revenue.desc";
    region?: string;
    page?: number;
